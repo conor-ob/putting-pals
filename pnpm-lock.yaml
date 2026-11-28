@@ -177,13 +177,13 @@ catalogs:
       specifier: ^1.0.4
       version: 1.0.4
     '@trpc/client':
-      specifier: ^11.29.5
+      specifier: ^11.29.7
       version: 11.31.6
     '@trpc/server':
-      specifier: ^11.29.5
+      specifier: ^11.29.7
       version: 11.31.6
     '@trpc/tanstack-react-query':
-      specifier: ^11.29.5
+      specifier: ^11.29.7
       version: 11.31.6
     '@types/node':
       specifier: ^26.6.6
