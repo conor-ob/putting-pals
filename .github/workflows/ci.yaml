@@ -28,7 +28,7 @@ jobs:
   # LTS. Renovate moving .nvmrc adds a version, and raising engines.node drops
   # the old ones, without editing this file
   plan:
-    name: 🗺️ Plan
+    name: 📋 Plan
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
