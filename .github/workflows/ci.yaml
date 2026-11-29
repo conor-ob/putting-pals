@@ -127,49 +127,95 @@ jobs:
         working-directory: apps/server
         run: node dist/migrate.mjs
 
+  # Finds what the docker and compose jobs check, so a new Dockerfile or
+  # compose file is checked without editing this file. Lists tracked files
+  # only. An image is named after its Dockerfile's folder, so two Dockerfiles
+  # in folders of the same name fail here rather than build under one name
+  docker-plan:
+    name: 🐳 Docker plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      images: ${{ steps.find.outputs.images }}
+      compose: ${{ steps.find.outputs.compose }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Find Dockerfiles and compose files
+        id: find
+        run: |
+          images=$(git ls-files -- '*/Dockerfile' \
+            | jq -Rnc '[inputs | {image: (split("/") | .[-2]), dockerfile: .}]')
+          compose=$(git ls-files -- 'compose.yaml' '*/compose.yaml' \
+            | jq -Rnc '[inputs]')
+          jq -r '.[] | "image: \(.image) (\(.dockerfile))"' <<<"$images"
+          jq -r '.[] | "compose: \(.)"' <<<"$compose"
+          if jq -e 'map(.image) | length != (unique | length)' <<<"$images" >/dev/null; then
+            echo "::error::Two Dockerfiles share a folder name"
+            exit 1
+          fi
+          echo "images=$images" >> "$GITHUB_OUTPUT"
+          echo "compose=$compose" >> "$GITHUB_OUTPUT"
+
   # Railway builds these Dockerfiles on deploy, so build them here first.
   # Otherwise an auto-merged base image update could break a build and only
-  # show up as a failed deploy on main. One entry per service in
-  # .railway/railway.ts. Built, never pushed, with no cache
+  # show up as a failed deploy on main. Built, never pushed, with no cache.
+  # Skipped when there are none, as an empty matrix is an error
   docker:
     name: 🐳 Docker (${{ matrix.image }})
+    needs: docker-plan
+    if: ${{ needs.docker-plan.outputs.images != '[]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - image: expo
-            dockerfile: apps/expo/Dockerfile
-          - image: server
-            dockerfile: apps/server/Dockerfile
-          - image: web
-            dockerfile: apps/web/Dockerfile
-          - image: espn-schema
-            dockerfile: jobs/espn-schema/Dockerfile
-          - image: leaderboard-sync
-            dockerfile: jobs/leaderboard-sync/Dockerfile
+        include: ${{ fromJSON(needs.docker-plan.outputs.images) }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Railway passes a service's variables as build args, and some builds
-      # validate them, so pass the .env.example next to the Dockerfile.
-      # Sourced, then passed by name, so dotenv's quotes aren't in the values
+      # validate them, so pass the .env.example next to the Dockerfile, if
+      # there is one. Sourced, then passed by name, so dotenv's quotes aren't
+      # in the values
       - name: Build image
         run: |
           env_file="$(dirname "$DOCKERFILE")/.env.example"
-          set -a
-          # shellcheck source=/dev/null
-          . "$env_file"
-          set +a
           args=()
-          while IFS= read -r key; do
-            args+=(--build-arg "$key")
-          done < <(sed -n 's/^\([A-Z0-9_]*\)=.*/\1/p' "$env_file")
+          if [[ -f "$env_file" ]]; then
+            set -a
+            # shellcheck source=/dev/null
+            . "$env_file"
+            set +a
+            while IFS= read -r key; do
+              args+=(--build-arg "$key")
+            done < <(sed -n 's/^\([A-Z0-9_]*\)=.*/\1/p' "$env_file")
+          fi
           docker build --file "$DOCKERFILE" "${args[@]}" .
         env:
           DOCKERFILE: ${{ matrix.dockerfile }}
+
+  # Checks each compose file parses and resolves, without starting anything
+  compose:
+    name: 🐳 Compose (${{ matrix.file }})
+    needs: docker-plan
+    if: ${{ needs.docker-plan.outputs.compose != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        file: ${{ fromJSON(needs.docker-plan.outputs.compose) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check compose file
+        run: docker compose --file "$FILE" config --quiet
+        env:
+          FILE: ${{ matrix.file }}
 
   # The Gate check: the only required status check in protect-main. It runs
   # even when a job before it failed (a skipped required check counts as
@@ -180,7 +226,9 @@ jobs:
     name: 🚦 Gate
     needs:
       - node
+      - docker-plan
       - docker
+      - compose
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
