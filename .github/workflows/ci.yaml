@@ -131,8 +131,8 @@ jobs:
   # compose file is checked without editing this file. Lists tracked files
   # only. An image is named after its Dockerfile's folder, so two Dockerfiles
   # in folders of the same name fail here rather than build under one name
-  docker-plan:
-    name: 🐳 Docker plan
+  containers:
+    name: 🚢 Containers
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -164,14 +164,14 @@ jobs:
   # Skipped when there are none, as an empty matrix is an error
   docker:
     name: 🐳 Docker (${{ matrix.image }})
-    needs: docker-plan
-    if: ${{ needs.docker-plan.outputs.images != '[]' }}
+    needs: containers
+    if: ${{ needs.containers.outputs.images != '[]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.docker-plan.outputs.images) }}
+        include: ${{ fromJSON(needs.containers.outputs.images) }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -200,14 +200,14 @@ jobs:
   # Checks each compose file parses and resolves, without starting anything
   compose:
     name: 🐙 Compose (${{ matrix.file }})
-    needs: docker-plan
-    if: ${{ needs.docker-plan.outputs.compose != '[]' }}
+    needs: containers
+    if: ${{ needs.containers.outputs.compose != '[]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     strategy:
       fail-fast: false
       matrix:
-        file: ${{ fromJSON(needs.docker-plan.outputs.compose) }}
+        file: ${{ fromJSON(needs.containers.outputs.compose) }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -226,7 +226,7 @@ jobs:
     name: 🚦 Gate
     needs:
       - node
-      - docker-plan
+      - containers
       - docker
       - compose
     if: ${{ always() }}
