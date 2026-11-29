@@ -22,10 +22,45 @@ concurrency:
 # Every job must be listed in the gate job's needs:, or it can fail and the PR
 # still merges
 jobs:
+  # Works out the Node versions the node job tests on: the engines.node
+  # minimum, exactly, as it's the supported floor, then each even major after
+  # it up to the .nvmrc major. Odd majors are skipped, as they never become
+  # LTS. Renovate moving .nvmrc adds a version, and raising engines.node drops
+  # the old ones, without editing this file
+  plan:
+    name: 🗺️ Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      versions: ${{ steps.node.outputs.versions }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Plan Node versions
+        id: node
+        run: |
+          max=$(cut -d. -f1 .nvmrc)
+          min=$(jq -r '.engines.node // empty' package.json | grep -oE '[0-9]+(\.[0-9]+)*' | head -1)
+          min=${min:-$max}
+          versions=$({
+            echo "$min"
+            for ((v = ${min%%.*} + 1; v <= max; v++)); do
+              (( v % 2 == 0 || v == max )) && echo "$v"
+            done
+          } | jq -Rnc '[inputs]')
+          echo "Node versions: $versions"
+          echo "versions=$versions" >> "$GITHUB_OUTPUT"
+
   node:
-    name: 🟢 Node
+    name: 🟢 Node (${{ matrix.node }})
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ${{ fromJSON(needs.plan.outputs.versions) }}
     services:
       postgres:
         image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
@@ -56,7 +91,7 @@ jobs:
       - name: Install node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version-file: .nvmrc
+          node-version: ${{ matrix.node }}
           cache: pnpm
 
       - name: Install deps
@@ -225,6 +260,7 @@ jobs:
   gate:
     name: 🚦 Gate
     needs:
+      - plan
       - node
       - containers
       - docker
