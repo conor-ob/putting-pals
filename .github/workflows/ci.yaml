@@ -199,7 +199,7 @@ jobs:
 
   # Checks each compose file parses and resolves, without starting anything
   compose:
-    name: 🐳 Compose (${{ matrix.file }})
+    name: 🐙 Compose (${{ matrix.file }})
     needs: docker-plan
     if: ${{ needs.docker-plan.outputs.compose != '[]' }}
     runs-on: ubuntu-latest
