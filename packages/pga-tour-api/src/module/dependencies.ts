@@ -11,7 +11,7 @@ import { getSdk } from "../generated/graphql";
 import { PgaTourApiLeaderboardClient } from "../leaderboard/leaderboard-client";
 import { PgaTourApiScheduleClient } from "../schedule/schedule-client";
 import { PgaTourApiSeasonClient } from "../season/season-client";
-import { PgaTourWebScraperActiveTournamentClient } from "../tournament/active-tournament-client";
+import { PgaTourWebConfigActiveTournamentClient } from "../tournament/active-tournament-client";
 import { PgaTourApiBatchTournamentClient } from "../tournament/batch-tournament-client";
 import { PgaTourApiTournamentClient } from "../tournament/tournament-client";
 
@@ -37,8 +37,8 @@ export function injectDependencies(): {
     scheduleClient: new PgaTourApiScheduleClient(sdk),
     tournamentClient: new PgaTourApiTournamentClient(sdk),
     batchTournamentClient: new PgaTourApiBatchTournamentClient(sdk),
-    activeTournamentClient: new PgaTourWebScraperActiveTournamentClient(
-      "https://www.pgatour.com",
+    activeTournamentClient: new PgaTourWebConfigActiveTournamentClient(
+      "https://orchestrator-config.pgatour.com/web-config",
     ),
   };
 }
