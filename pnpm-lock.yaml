@@ -196,7 +196,7 @@ catalogs:
       specifier: ^11.31.0
       version: 11.31.6
     '@types/node':
-      specifier: ^26.6.6
+      specifier: ^26.6.7
       version: 26.6.11
     date-fns:
       specifier: ^4.4.0
@@ -522,7 +522,7 @@ importers:
         specifier: ^4.17.27
         version: 4.17.27
       '@types/node':
-        specifier: ^26.6.6
+        specifier: ^26.6.7
         version: 26.6.11
       '@types/react':
         specifier: ~19.3.0
