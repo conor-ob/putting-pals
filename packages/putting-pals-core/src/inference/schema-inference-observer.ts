@@ -44,7 +44,7 @@ export class SchemaInferenceObserverImpl implements SchemaInferenceObserver {
 
   private async getLeaderboard(tourCode: InferenceTourCode): Promise<unknown> {
     const response = await fetch(
-      `https://site.api.espn.com/apis/site/v2/sports/golf/leaderboard?league=${tourCode}`,
+      `https://site.web.api.espn.com/apis/site/v2/sports/golf/leaderboard?league=${tourCode}`,
       { method: "GET" },
     );
     if (!response.ok) {
@@ -58,7 +58,7 @@ export class SchemaInferenceObserverImpl implements SchemaInferenceObserver {
 
   private async getSchedule(tourCode: InferenceTourCode): Promise<unknown> {
     const response = await fetch(
-      `https://site.api.espn.com/apis/site/v2/sports/golf/${tourCode}/tourschedule`,
+      `https://site.web.api.espn.com/apis/site/v2/sports/golf/${tourCode}/tourschedule`,
       { method: "GET" },
     );
     if (!response.ok) {
