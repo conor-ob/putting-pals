@@ -1,5 +1,7 @@
 # ESPN REST API
 
+Call `site.web.api.espn.com`, not `site.api.espn.com`. Both serve the same `/apis/site/v2/...` responses, but `site.api.espn.com` returns 403 (Akamai "Access Denied") to requests from Railway's IP addresses.
+
 ## Leaderboard
 
 https://site.web.api.espn.com/apis/site/v2/sports/golf/leaderboard?league=all&region=us&lang=en&event=${tempId}
