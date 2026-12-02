@@ -55,4 +55,14 @@ ARG DATABASE_URL
 ENV NODE_ENV=production
 ENV DATABASE_URL=${DATABASE_URL}
 
-CMD ["node", "dist/index.mjs"]
+# OpenTelemetry: the --import registers the SDK before the app's modules load,
+# and the loader hook lets it patch the packages they import as ES modules
+# (pg, fastify). The SDK reads its endpoint, headers and service name from the
+# OTEL_* variables Railway sets when tracing is on for the service (run the
+# image elsewhere with OTEL_SDK_DISABLED=true). Only the instrumentations for
+# what this service uses are enabled
+ENV OTEL_NODE_ENABLED_INSTRUMENTATIONS=http,undici,pg
+# Skip the cloud metadata probes (GCP, AWS, Azure) the default detectors make
+ENV OTEL_NODE_RESOURCE_DETECTORS=env,host,os,process,serviceinstance
+
+CMD ["node", "--experimental-loader=@opentelemetry/instrumentation/hook.mjs", "--import", "@opentelemetry/auto-instrumentations-node/register", "dist/index.mjs"]

@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit true"
   },
   "dependencies": {
+    "@opentelemetry/api": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

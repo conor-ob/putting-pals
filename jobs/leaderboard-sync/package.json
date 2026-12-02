@@ -12,9 +12,13 @@
     "test": "vitest"
   },
   "dependencies": {
+    "@opentelemetry/api": "catalog:",
+    "@opentelemetry/auto-instrumentations-node": "catalog:",
+    "@opentelemetry/instrumentation": "catalog:",
     "@putting-pals/putting-pals-module": "workspace:*",
     "@putting-pals/putting-pals-utils": "workspace:*",
     "dotenv": "catalog:",
+    "pg": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

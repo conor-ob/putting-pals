@@ -60,6 +60,17 @@ export default defineRailway((ctx) => {
     region: "europe-west4-drams3a",
   });
 
+  // Railway's edge traces requests to these services and gives their deploys
+  // the OTEL_EXPORTER_OTLP_* variables the OpenTelemetry SDKs export to
+  const tracing = { enabled: true };
+
+  // The Node.js SDK also exports metrics and logs over OTLP by default, and
+  // Railway's receiver only accepts traces
+  const otelTracesOnly = {
+    OTEL_METRICS_EXPORTER: "none",
+    OTEL_LOGS_EXPORTER: "none",
+  };
+
   const euWest4 = { "europe-west4-drams3a": { numReplicas: 1 } };
   const deployConfig: Partial<DeployConfig> = {
     multiRegionConfig: euWest4,
@@ -81,7 +92,9 @@ export default defineRailway((ctx) => {
     env: {
       PORT: "8080",
       DATABASE_URL: postgresDatabase.env.DATABASE_URL,
+      ...otelTracesOnly,
     },
+    tracing,
     build: dockerBuildConfig({
       dockerfilePath: "apps/server/Dockerfile",
     }),
@@ -98,6 +111,7 @@ export default defineRailway((ctx) => {
       PORT: "8080",
       SERVER_URL: railwayPrivateNetworkingUrl(server),
     },
+    tracing,
     build: dockerBuildConfig({
       dockerfilePath: "apps/expo/Dockerfile",
     }),
@@ -113,6 +127,7 @@ export default defineRailway((ctx) => {
       PORT: "8080",
       SERVER_URL: railwayPrivateNetworkingUrl(server),
     },
+    tracing,
     build: dockerBuildConfig({
       dockerfilePath: "apps/web/Dockerfile",
     }),
@@ -126,7 +141,9 @@ export default defineRailway((ctx) => {
     source: puttingPals,
     env: {
       DATABASE_URL: postgresDatabase.env.DATABASE_URL,
+      ...otelTracesOnly,
     },
+    tracing,
     build: dockerBuildConfig({
       dockerfilePath: "jobs/espn-schema/Dockerfile",
     }),
@@ -139,7 +156,9 @@ export default defineRailway((ctx) => {
     source: puttingPals,
     env: {
       DATABASE_URL: postgresDatabase.env.DATABASE_URL,
+      ...otelTracesOnly,
     },
+    tracing,
     build: dockerBuildConfig({
       dockerfilePath: "jobs/leaderboard-sync/Dockerfile",
     }),

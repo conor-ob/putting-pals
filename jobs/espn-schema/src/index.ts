@@ -3,6 +3,7 @@ import {
   InferenceTypeSchema,
 } from "@putting-pals/putting-pals-core";
 import { injectDependencies } from "@putting-pals/putting-pals-module";
+import { flushTraces, withSpan } from "@putting-pals/putting-pals-utils";
 import "./env/schema";
 
 async function inferSchemas() {
@@ -13,7 +14,11 @@ async function inferSchemas() {
   );
   const results = await Promise.allSettled(
     combinations.map(({ tourCode, type }) =>
-      schemaInferenceObserver.inferSchema(tourCode, type).catch((err) => {
+      withSpan(
+        "infer schema",
+        { "tour.code": tourCode, "inference.type": type },
+        () => schemaInferenceObserver.inferSchema(tourCode, type),
+      ).catch((err) => {
         // biome-ignore lint/suspicious/noConsole: error logging
         console.error(
           `inferSchema failed for tourCode=${tourCode} type=${type}`,
@@ -33,7 +38,10 @@ async function inferSchemas() {
   }
 }
 
-inferSchemas()
+// One trace per cron run: the run is the root span, each tour and type a child,
+// and the database queries and fetches nest under the one that made them
+withSpan("espn-schema run", {}, inferSchemas)
+  .finally(flushTraces)
   .then(() => process.exit(0))
   .catch((err) => {
     if (err instanceof AggregateError) {

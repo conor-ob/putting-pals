@@ -30,14 +30,27 @@
 		-Server
 	}
 
+	# OpenTelemetry: each handle block opens a server span that continues the
+	# edge's traceparent, and the proxy passes it on so the server's spans join
+	# the same trace. The exporter reads the OTEL_* variables Railway sets when
+	# tracing is on for the service (run the image elsewhere with
+	# OTEL_TRACES_EXPORTER=none)
+
 	# proxy requests at /api/* to the server and rewrite the path to /
 	handle_path /api/* {
+		tracing {
+			span "proxy /api"
+		}
 		reverse_proxy {$SERVER_URL} {
 			header_up Host {upstream_hostport}
 		}
 	}
 
 	handle {
+		tracing {
+			span "static"
+		}
+
 		# serve from the set folder
 		root * /srv
 
