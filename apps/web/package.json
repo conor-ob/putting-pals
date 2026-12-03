@@ -14,8 +14,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@ionic/react": "^9.0.13",
-    "@ionic/react-router": "^9.0.13",
+    "@ionic/react": "^9.0.14",
+    "@ionic/react-router": "^9.0.14",
     "@radix-ui/react-avatar": "^1.3.1",
     "@tanstack/react-query": "^5.108.4",
     "@trpc/client": "catalog:",
@@ -45,7 +45,7 @@
     "@trpc/server": "catalog:",
     "@types/lodash": "^4.17.27",
     "@types/node": "^26.6.11",
-    "@types/react": "~19.3.1",
+    "@types/react": "~19.3.3",
     "@types/react-dom": "~19.3.0",
     "@vitejs/plugin-react-swc": "^4.3.3",
     "dotenv": "catalog:",
@@ -54,7 +54,7 @@
     "tailwindcss": "^4.3.5",
     "tw-animate-css": "^1.4.0",
     "typescript": "catalog:",
-    "vite": "^8.3.8",
+    "vite": "^8.4.0",
     "vite-plugin-pwa": "^2.0.0",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "catalog:",
