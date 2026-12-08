@@ -29,7 +29,7 @@
     "react-router": "^6.30.6",
     "react-router-dom": "^6.30.6",
     "superjson": "catalog:",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
