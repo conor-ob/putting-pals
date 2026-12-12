@@ -4,7 +4,7 @@
   "engines": {
     "node": ">=26"
   },
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "pnpm@12.27.0",
   "scripts": {
     "clean": "turbo clean && git clean -xdf node_modules",
     "codegen": "turbo codegen",
