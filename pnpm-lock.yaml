@@ -716,7 +716,7 @@ importers:
         specifier: ^8.0.2
         version: 8.0.2(graphql-request@7.4.0(graphql@16.15.0))(graphql-tag@2.12.7(graphql@16.15.0))(graphql@16.15.0)
       '@graphql-codegen/typescript-operations':
-        specifier: ^7.0.3
+        specifier: ^7.0.4
         version: 7.0.4(graphql@16.15.0)
       '@putting-pals/putting-pals-utils':
         specifier: workspace:*
