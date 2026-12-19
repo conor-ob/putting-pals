@@ -22,7 +22,7 @@
     "@putting-pals/putting-pals-utils": "workspace:*",
     "@trpc/server": "catalog:",
     "dotenv": "catalog:",
-    "fastify": "^5.12.8",
+    "fastify": "^5.12.9",
     "pino": "^10.4.0",
     "pino-pretty": "^13.2.0",
     "zod": "catalog:"
