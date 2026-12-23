@@ -29,9 +29,9 @@
     "start": "turbo start"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
-    "railway": "^3.22.0",
-    "turbo": "^2.11.14",
+    "@biomejs/biome": "2.6.11",
+    "railway": "^3.23.1",
+    "turbo": "^2.11.16",
     "typescript": "catalog:"
   }
 }
