@@ -1,9 +1,7 @@
 import type { TourCode } from "../tour/domain/types";
 
 export type ServiceErrorCode =
-  | "INTERNAL_SERVER_ERROR"
-  | "NOT_FOUND"
-  | "NOT_IMPLEMENTED";
+  "INTERNAL_SERVER_ERROR" | "NOT_FOUND" | "NOT_IMPLEMENTED";
 
 export class ServiceError extends Error {
   constructor(

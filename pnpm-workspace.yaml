@@ -18,16 +18,16 @@ allowBuilds:
 
 catalog:
   "@total-typescript/tsconfig": ^1.0.4
-  "@trpc/client": ^11.36.13
-  "@trpc/server": ^11.36.13
-  "@trpc/tanstack-react-query": ^11.36.13
+  "@trpc/client": ^11.36.15
+  "@trpc/server": ^11.36.15
+  "@trpc/tanstack-react-query": ^11.36.15
   "@types/node": ^26.6.12
   date-fns: ^4.4.0
   dotenv: ^18.0.10
   superjson: ^2.2.7
   tsdown: ^0.23.10
-  tsx: ^4.23.15
+  tsx: ^4.23.16
   typescript: ^6.0.3
-  vite: ^8.4.2
+  vite: ^8.4.4
   vitest: ^5.1.2
   zod: ^4.6.7
