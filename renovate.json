@@ -13,7 +13,7 @@
       "groupName": "ionic"
     },
     {
-      "description": "Repo exception: router majors are never offered. @ionic/react-router's peer range sets the router major (9 needs react-router >=6.4 <7), and Renovate can't read it, so it would offer the latest router whatever Ionic supports (#223). When an Ionic major needs a new router, its PR fails install on the strict peer check, and the router moves in that PR.",
+      "description": "Repo exception: router majors are never offered. @ionic/react-router's peer range sets the router major (9.1 needs react-router >=6.4 <7 or >=7.15 <8), and Renovate can't read it, so it would offer the latest router whatever Ionic supports (#223). When an Ionic major needs a new router, its PR fails install on the strict peer check, and the router moves in that PR.",
       "matchPackageNames": ["react-router", "react-router-dom"],
       "matchUpdateTypes": ["major"],
       "enabled": false
