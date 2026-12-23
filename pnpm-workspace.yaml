@@ -12,6 +12,20 @@ peerDependencyRules:
     # with 6. Drop this once tsconfck widens its peer range
     tsconfck>typescript: "6"
 
+# Security fixes for transitive dependencies whose parents don't allow the patched
+# version yet. Drop each one once its parent does
+overrides:
+  # workbox-build and workbox-cli 7 want glob 11, storybook's docgen plugin glob 13
+  glob@>=9 <14.0.6: ^14.0.9
+  # @expo/fingerprint and graphql-config want minimatch 10
+  minimatch@>=7 <11.0.8: ^11.0.8
+  # workbox-cli > inquirer 7 > external-editor 3 wants tmp 0.0.33
+  external-editor>tmp: ^0.2.7
+  # drizzle-kit 0.31's deprecated loader wants esbuild 0.18
+  "@esbuild-kit/core-utils>esbuild": ^0.25.12
+  # @ionic/react's SSR helper wants html-react-parser 5, which needs domutils 3
+  "@stencil/react-output-target>html-react-parser": ^6.1.13
+
 allowBuilds:
   "@swc/core": true
   esbuild: true
