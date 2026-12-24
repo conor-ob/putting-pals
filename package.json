@@ -30,8 +30,8 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
-    "railway": "^3.23.1",
-    "turbo": "^2.11.16",
+    "railway": "^3.24.0",
+    "turbo": "^2.11.17",
     "typescript": "catalog:"
   }
 }
