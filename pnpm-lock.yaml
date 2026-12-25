@@ -492,16 +492,16 @@ importers:
         specifier: workspace:*
         version: link:../../packages/putting-pals-trpc
       '@storybook/addon-a11y':
-        specifier: ^10.6.10
+        specifier: ^10.6.11
         version: 10.6.11(storybook@10.6.11(@types/react@19.3.4)(react@19.2.3))
       '@storybook/addon-docs':
-        specifier: ^10.6.10
+        specifier: ^10.6.11
         version: 10.6.11(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(storybook@10.6.11(@types/react@19.3.4)(react@19.2.3))
       '@storybook/addon-themes':
-        specifier: ^10.6.10
+        specifier: ^10.6.11
         version: 10.6.11(storybook@10.6.11(@types/react@19.3.4)(react@19.2.3))
       '@storybook/react-vite':
-        specifier: ^10.6.10
+        specifier: ^10.6.11
         version: 10.6.11(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(rollup@4.71.1)(storybook@10.6.11(@types/react@19.3.4)(react@19.2.3))(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
       '@tailwindcss/vite':
         specifier: ^4.3.5
@@ -540,7 +540,7 @@ importers:
         specifier: ^31.3.0
         version: 31.3.0
       storybook:
-        specifier: ^10.6.10
+        specifier: ^10.6.11
         version: 10.6.11(@types/react@19.3.4)(react@19.2.3)
       tailwindcss:
         specifier: ^4.3.5
