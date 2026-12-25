@@ -16,8 +16,8 @@
   "dependencies": {
     "@ionic/react": "^9.1.1",
     "@ionic/react-router": "^9.1.1",
-    "@radix-ui/react-avatar": "^1.3.4",
-    "@tanstack/react-query": "^5.108.7",
+    "@radix-ui/react-avatar": "^1.3.5",
+    "@tanstack/react-query": "^5.108.8",
     "@trpc/client": "catalog:",
     "@trpc/tanstack-react-query": "catalog:",
     "class-variance-authority": "^0.7.1",
