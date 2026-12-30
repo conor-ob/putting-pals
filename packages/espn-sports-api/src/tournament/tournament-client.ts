@@ -5,6 +5,7 @@ import {
   type TourCode,
   type Tournament,
 } from "@putting-pals/putting-pals-core";
+import { createTournamentLocation } from "@putting-pals/putting-pals-geo";
 import { format, isSameMonth, parseISO } from "date-fns";
 import type { EspnSportsApi } from "../api/espn-sports-api";
 import type { ApiLeaderboardCompetition } from "../leaderboard/domain/types";
@@ -116,34 +117,15 @@ export class EspnSportsApiTournamentClient extends AbstractTournamentClient<Aggr
     const [city, stateOrCountry] = (location ?? "")
       .split(",")
       .map((s) => s.trim());
-    const state = resolve(stateOrCountry ? `US-${stateOrCountry}` : "");
-    if (state !== null && state.__typename === "State") {
-      const parent = resolve(state.parent);
-      if (parent === null || parent.__typename !== "Country") {
-        throw new NotFoundError(`Country for state ${state.name} not found`);
-      }
-      return {
-        __typename: "State",
-        city: city ?? "",
-        state: state.name,
-        stateCode: state.iso2.replace("US-", ""),
-        country: parent.name,
-        countryCode: parent.ioc ?? parent.iso3,
-        displayLocation: `${city}, ${state.name} • ${parent.iso3}`,
-      };
-    }
-
-    const country = resolve(stateOrCountry ?? "");
-    if (country === null || country.__typename === "State") {
+    const tournamentLocation = createTournamentLocation({
+      city: city ?? "",
+      state: `US-${stateOrCountry}`,
+      country: stateOrCountry,
+    });
+    if (tournamentLocation === null) {
       throw new NotFoundError(`Country ${stateOrCountry} not found`);
     }
-    return {
-      __typename: "Country",
-      city: city ?? "",
-      country: country.name,
-      countryCode: country.ioc ?? country.iso3,
-      displayLocation: `${city} • ${country.name}`,
-    };
+    return tournamentLocation;
   }
 
   private formatDate(startDateIso: string, endDateIso: string): string {

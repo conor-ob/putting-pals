@@ -1,9 +1,9 @@
-import { resolve } from "@putting-pals/iso-countries";
 import type {
   Tournament,
   TournamentStatus,
 } from "@putting-pals/putting-pals-core";
 import { NotFoundError } from "@putting-pals/putting-pals-core";
+import { createTournamentLocation } from "@putting-pals/putting-pals-geo";
 import { formatISO, parse } from "date-fns";
 import { TournamentSchema } from "../../../putting-pals-core/src/tournament/domain/schemas";
 import type { ApiTournamentFieldsFragment } from "../generated/graphql";
@@ -104,32 +104,13 @@ export function parseEndDate(tournament: ApiTournamentFieldsFragment): string {
 function getTournamentLocation(
   tournament: ApiTournamentFieldsFragment,
 ): Tournament["location"] {
-  const state = resolve(tournament.state);
-  if (state !== null && state.__typename === "State") {
-    const parent = resolve(state.parent);
-    if (parent === null || parent.__typename !== "Country") {
-      throw new NotFoundError(`Country for state ${state.name} not found`);
-    }
-    return {
-      __typename: "State",
-      city: tournament.city,
-      state: state.name,
-      stateCode: state.iso2.replace("US-", ""),
-      country: parent.name,
-      countryCode: parent.ioc ?? parent.iso3,
-      displayLocation: `${tournament.city}, ${state.name} • ${parent.iso3}`,
-    };
-  }
-
-  const country = resolve(tournament.country);
-  if (country === null || country.__typename === "State") {
+  const location = createTournamentLocation({
+    city: tournament.city,
+    state: tournament.state,
+    country: tournament.country,
+  });
+  if (location === null) {
     throw new NotFoundError(`Country ${tournament.country} not found`);
   }
-  return {
-    __typename: "Country",
-    city: tournament.city,
-    country: country.name,
-    countryCode: country.ioc ?? country.iso3,
-    displayLocation: `${tournament.city} • ${country.name}`,
-  };
+  return location;
 }

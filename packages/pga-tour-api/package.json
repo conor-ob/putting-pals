@@ -18,8 +18,8 @@
     "test": "vitest"
   },
   "dependencies": {
-    "@putting-pals/iso-countries": "workspace:*",
     "@putting-pals/putting-pals-core": "workspace:*",
+    "@putting-pals/putting-pals-geo": "workspace:*",
     "date-fns": "catalog:"
   },
   "devDependencies": {
