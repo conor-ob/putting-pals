@@ -68,16 +68,15 @@ export class EspnSportsApiTournamentClient extends AbstractTournamentClient<Aggr
   ): Tournament {
     const { tournament, competition, numberOfRounds } = aggregatedTournament;
     const location = this.getTournamentLocation(tournament);
-    const logo = `https://www.europeantour.com/Images/Flags/${location.countryCode}_64x64_2x.png`;
-    const cover = `https://www.europeantour.com/Images/Flags/${location.countryCode}_64x64_2x.png`; // TODO cover image
+    const flag = this.getCountryFlagUrl(location.country);
 
     return {
       __typename: "Tournament",
       id: tournament.id,
       name: tournament.label,
       images: {
-        logo: logo,
-        cover: cover,
+        logo: flag, // ESPN has no tournament logos
+        cover: flag, // TODO cover image
       },
       schedule: {
         status: mapTournamentStatus(tournament.status),
@@ -90,6 +89,12 @@ export class EspnSportsApiTournamentClient extends AbstractTournamentClient<Aggr
       status: mapRoundStatus(competition, numberOfRounds),
       weather: undefined, // TODO weather data
     };
+  }
+
+  // Takes the name, not the code: Bahrain's IOC code is Brunei's ISO 3166 code
+  private getCountryFlagUrl(country: string): string {
+    const flag = resolve(country)?.iso2.toLowerCase() ?? "xx"; // xx is the placeholder flag
+    return `https://cdn.jsdelivr.net/gh/HatScripts/circle-flags@2.9.0/flags/${flag}.svg`;
   }
 
   private getTournamentLocation(
