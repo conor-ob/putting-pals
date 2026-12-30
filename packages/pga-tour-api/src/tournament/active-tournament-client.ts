@@ -38,8 +38,9 @@ export class PgaTourWebConfigActiveTournamentClient
 /**
  * Reads `apiTourCode`'s default tournament from pgatour.com's web config. A
  * tour can list more than one (an alternate event in the same week); the
- * first is the one pgatour.com shows. Ids start with the tour code
- * (`R2026478`), which guards against a misfiled entry.
+ * first is the one pgatour.com shows. The id can carry another tour's prefix
+ * when tours share an event: in the off-season `R` points at the PNC
+ * Championship (`S2026600`) and `H` at Q-School (`R2026088`).
  */
 export function parseDefaultTournamentId(
   webConfig: unknown,
@@ -47,6 +48,5 @@ export function parseDefaultTournamentId(
 ): string | undefined {
   const [first] =
     (webConfig as WebConfig | null)?.defaultTournaments?.[apiTourCode] ?? [];
-  const id = first?.leaderboardId ?? first?.id;
-  return id?.startsWith(apiTourCode) ? id : undefined;
+  return first?.leaderboardId ?? first?.id;
 }

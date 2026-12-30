@@ -24,14 +24,19 @@ suite("parseDefaultTournamentId", () => {
     expect(parseDefaultTournamentId(config, "R")).toBe("R2026480");
   });
 
-  test("returns undefined for a missing tour, another tour's id or a bad shape", () => {
+  test("accepts a tournament shared with another tour", () => {
+    const config = {
+      defaultTournaments: {
+        R: [{ id: "S2026600", leaderboardId: "S2026600" }],
+        H: [{ id: "R2026088", leaderboardId: "R2026088" }],
+      },
+    };
+    expect(parseDefaultTournamentId(config, "R")).toBe("S2026600");
+    expect(parseDefaultTournamentId(config, "H")).toBe("R2026088");
+  });
+
+  test("returns undefined for a missing tour or a bad shape", () => {
     expect(parseDefaultTournamentId(webConfig, "S")).toBeUndefined();
-    expect(
-      parseDefaultTournamentId(
-        { defaultTournaments: { R: [{ id: "H2026045" }] } },
-        "R",
-      ),
-    ).toBeUndefined();
     expect(parseDefaultTournamentId(null, "R")).toBeUndefined();
     expect(parseDefaultTournamentId({}, "R")).toBeUndefined();
   });
