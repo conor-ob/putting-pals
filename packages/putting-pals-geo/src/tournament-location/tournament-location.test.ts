@@ -11,7 +11,7 @@ suite("createTournamentLocation", () => {
       city: "Plymouth",
       state: "Michigan",
       stateCode: "MI",
-      country: "United States of America",
+      country: "United States",
       countryCode: "USA",
       displayLocation: "Plymouth, Michigan • USA",
     });
@@ -39,6 +39,43 @@ suite("createTournamentLocation", () => {
       countryCode: "ENG",
       displayLocation: "Virginia Water • England",
     });
+  });
+
+  test("locates a Tournament in Washington DC", () => {
+    expect(
+      createTournamentLocation({ city: "Washington", state: "US-DC" }),
+    ).toMatchObject({
+      stateCode: "DC",
+      displayLocation: "Washington, Washington DC • USA",
+    });
+  });
+
+  test.each([
+    ["Czechia", "Czechia", "CZE"],
+    ["Hong Kong", "Hong Kong", "HKG"],
+    ["Singapore", "Singapore", "SGP"],
+    ["Bahrain", "Bahrain", "BRN"],
+    ["Türkiye", "Türkiye", "TUR"],
+  ])("locates a Tournament in %s", (input, country, countryCode) => {
+    expect(
+      createTournamentLocation({ city: "City", country: input }),
+    ).toMatchObject({ __typename: "Country", country, countryCode });
+  });
+
+  test("reads Puerto Rico as a country, not a US state", () => {
+    expect(
+      createTournamentLocation({
+        city: "Rio Grande",
+        state: "US-PR",
+        country: "PR",
+      }),
+    ).toMatchObject({ __typename: "Country", countryCode: "PUR" });
+  });
+
+  test("reads Georgia as the country when given as a country", () => {
+    expect(
+      createTournamentLocation({ city: "Tbilisi", country: "Georgia" }),
+    ).toMatchObject({ __typename: "Country", countryCode: "GEO" });
   });
 
   test("reads Georgia as the US state when given as a state", () => {

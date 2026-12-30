@@ -1,11 +1,13 @@
-import { resolve } from "@putting-pals/iso-countries";
 import {
   AbstractTournamentClient,
   NotFoundError,
   type TourCode,
   type Tournament,
 } from "@putting-pals/putting-pals-core";
-import { createTournamentLocation } from "@putting-pals/putting-pals-geo";
+import {
+  createTournamentLocation,
+  getIsoCode,
+} from "@putting-pals/putting-pals-geo";
 import { format, isSameMonth, parseISO } from "date-fns";
 import type { EspnSportsApi } from "../api/espn-sports-api";
 import type { ApiLeaderboardCompetition } from "../leaderboard/domain/types";
@@ -92,9 +94,8 @@ export class EspnSportsApiTournamentClient extends AbstractTournamentClient<Aggr
     };
   }
 
-  // Takes the name, not the code: Bahrain's IOC code is Brunei's ISO 3166 code
   private getCountryFlagUrl(country: string): string {
-    const flag = resolve(country)?.iso2.toLowerCase() ?? "xx"; // xx is the placeholder flag
+    const flag = getIsoCode(country)?.toLowerCase() ?? "xx"; // xx is the placeholder flag
     return `https://cdn.jsdelivr.net/gh/HatScripts/circle-flags@2.9.0/flags/${flag}.svg`;
   }
 
