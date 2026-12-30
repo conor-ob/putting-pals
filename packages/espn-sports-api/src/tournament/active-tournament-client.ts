@@ -3,6 +3,8 @@ import type {
   TourCode,
 } from "@putting-pals/putting-pals-core";
 import type { EspnSportsApi } from "../api/espn-sports-api";
+import type { ApiLeaderboardEvent } from "../leaderboard/domain/types";
+import type { TourSchedule, TourScheduleEvent } from "../schedule/domain/types";
 
 export class EspnSportsApiActiveTournamentClient
   implements ActiveTournamentClient
@@ -14,11 +16,7 @@ export class EspnSportsApiActiveTournamentClient
   async getActiveTournamentId(tourCode: TourCode): Promise<string | undefined> {
     const leaderboard = await this.espnSportsApi.getLeaderboard(tourCode);
 
-    const eventWithCompetitors = leaderboard.events.find((event) =>
-      event.competitions?.some(
-        (competition) => (competition.competitors ?? []).length > 0,
-      ),
-    );
+    const eventWithCompetitors = leaderboard.events.find(hasCompetitors);
 
     if (eventWithCompetitors !== undefined) {
       return eventWithCompetitors.id;
@@ -34,55 +32,74 @@ export class EspnSportsApiActiveTournamentClient
       tourCode,
       event.season.year,
     );
-
-    const events = schedule.seasons
-      .flatMap((season) => season.events ?? [])
-      .sort((a, b) => a.startDate.localeCompare(b.startDate));
-
+    const events = getEventsByStartDate(schedule);
     const eventIndex = events.findIndex((e) => e.id === event.id);
 
     if (eventIndex === -1) {
       return undefined;
-    } else if (eventIndex === 0) {
-      const seasons = schedule.seasons.sort((a, b) => a.year - b.year);
-      const seasonIndex = seasons.findIndex(
-        (s) => s.year === event.season.year,
-      );
-
-      const previousSeason = seasons[seasonIndex - 1];
-      if (previousSeason === undefined) {
-        return undefined;
-      }
-
-      const previousSchedule = await this.espnSportsApi.getTourSchedule(
-        tourCode,
-        previousSeason.year,
-      );
-      const previousEvents = previousSchedule.seasons
-        .flatMap((season) => season.events ?? [])
-        .sort((a, b) => a.startDate.localeCompare(b.startDate));
-
-      const lastEventPreviousSeason = previousEvents[previousEvents.length - 1];
-
-      if (lastEventPreviousSeason === undefined) {
-        return undefined;
-      }
-
-      return lastEventPreviousSeason.id;
-    } else {
-      const previousEvents = events.slice(0, eventIndex);
-      const nonCancelledEvents = previousEvents.filter(
-        (event) => event.fullStatus.type.name !== "STATUS_CANCELED",
-      );
-
-      const mostRecentNonCancelledEvent =
-        nonCancelledEvents[nonCancelledEvents.length - 1];
-
-      if (mostRecentNonCancelledEvent === undefined) {
-        return undefined;
-      }
-
-      return mostRecentNonCancelledEvent.id;
     }
+
+    const mostRecentEventId = await this.getMostRecentPlayedEventId(
+      tourCode,
+      events.slice(0, eventIndex),
+    );
+
+    if (mostRecentEventId !== undefined) {
+      return mostRecentEventId;
+    }
+
+    const previousSeason = schedule.seasons
+      .filter((season) => season.year < event.season.year)
+      .sort((a, b) => b.year - a.year)[0];
+
+    if (previousSeason === undefined) {
+      return undefined;
+    }
+
+    const previousSchedule = await this.espnSportsApi.getTourSchedule(
+      tourCode,
+      previousSeason.year,
+    );
+
+    return this.getMostRecentPlayedEventId(
+      tourCode,
+      getEventsByStartDate(previousSchedule),
+    );
   }
+
+  /**
+   * Walks back from the latest event to one that has been played and has a
+   * Leaderboard to show, which team events don't.
+   */
+  private async getMostRecentPlayedEventId(
+    tourCode: TourCode,
+    events: TourScheduleEvent[],
+  ): Promise<string | undefined> {
+    const playedEvents = events.filter(
+      (event) =>
+        event.status !== "pre" &&
+        event.fullStatus.type.name !== "STATUS_CANCELED",
+    );
+
+    for (const { id } of playedEvents.reverse()) {
+      const leaderboard = await this.espnSportsApi.getLeaderboard(tourCode, id);
+      if (leaderboard.events.some((e) => e.id === id && hasCompetitors(e))) {
+        return id;
+      }
+    }
+
+    return undefined;
+  }
+}
+
+function hasCompetitors(event: ApiLeaderboardEvent): boolean {
+  return (event.competitions ?? []).some(
+    (competition) => (competition.competitors ?? []).length > 0,
+  );
+}
+
+function getEventsByStartDate(schedule: TourSchedule): TourScheduleEvent[] {
+  return schedule.seasons
+    .flatMap((season) => season.events ?? [])
+    .sort((a, b) => a.startDate.localeCompare(b.startDate));
 }

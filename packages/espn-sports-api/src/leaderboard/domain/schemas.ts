@@ -96,6 +96,18 @@ export const ApiLeaderboardCompetitionSchema = z.object({
     .optional(),
 });
 
+/**
+ * A match play team event (e.g. the Team Cup) nests its competitions in one
+ * array per session. They have no stroke play Leaderboard, so drop them.
+ */
+const ApiLeaderboardCompetitionsSchema = z.preprocess(
+  (competitions) =>
+    Array.isArray(competitions)
+      ? competitions.filter((competition) => !Array.isArray(competition))
+      : competitions,
+  z.array(ApiLeaderboardCompetitionSchema).optional(),
+);
+
 export const ApiLeaderboardEventSchema = z.object({
   id: z.string(),
   uid: z.string(),
@@ -161,7 +173,7 @@ export const ApiLeaderboardEventSchema = z.object({
     description: z.string(),
     minimumHoles: z.number(),
   }),
-  competitions: z.array(ApiLeaderboardCompetitionSchema).optional(),
+  competitions: ApiLeaderboardCompetitionsSchema,
   courses: z.array(
     z.object({
       id: z.string(),
