@@ -1,4 +1,3 @@
-import { resolve } from "@putting-pals/iso-countries";
 import {
   AbstractScheduleClient,
   NotFoundError,
@@ -6,6 +5,7 @@ import {
   type TourCode,
   type Tournament,
 } from "@putting-pals/putting-pals-core";
+import { createTournamentLocation } from "@putting-pals/putting-pals-geo";
 import { format, isSameMonth, parseISO } from "date-fns";
 import type { EspnSportsApi } from "../api/espn-sports-api";
 import { mapTournamentStatus } from "../utils/tournament-status";
@@ -119,45 +119,19 @@ export class EspnSportsApiScheduleClient extends AbstractScheduleClient<TourSche
     const [city, stateOrCountry] = (location ?? "")
       .split(",")
       .map((s) => s.trim());
-    const state = resolve(stateOrCountry ? `US-${stateOrCountry}` : "");
-    let countryCode = "";
-    let countryName = "";
-    let stateCode = "";
-    let stateName = "";
-    if (state?.__typename === "State") {
-      stateCode = state.iso2.replace("US-", "");
-      stateName = state.name;
-      const parent = resolve(state.parent);
-      if (parent?.__typename === "Country") {
-        countryCode = parent.ioc ?? "";
-        countryName = parent.name;
-      }
-      return {
-        __typename: "State",
+    return (
+      createTournamentLocation({
         city: city ?? "",
-        state: stateName,
-        stateCode: stateCode,
-        country: countryName,
-        countryCode: countryCode,
-        displayLocation: `${city}, ${stateName} • ${countryCode}`,
-      };
-    } else {
-      const country = resolve(stateOrCountry ?? "");
-      if (
-        country?.__typename === "Country" ||
-        country?.__typename === "Subdivision"
-      ) {
-        countryCode = country.ioc ?? "";
-        countryName = country.name;
-      }
-      return {
+        state: `US-${stateOrCountry}`,
+        country: stateOrCountry,
+      }) ?? {
         __typename: "Country",
         city: city ?? "",
-        country: countryName,
-        countryCode: countryCode,
-        displayLocation: `${city} • ${countryName}`,
-      };
-    }
+        country: "",
+        countryCode: "",
+        displayLocation: `${city} • `,
+      }
+    );
   }
 
   private formatDate(startDateIso: string, endDateIso: string): string {
