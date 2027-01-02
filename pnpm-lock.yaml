@@ -640,9 +640,6 @@ importers:
 
   packages/espn-sports-api:
     dependencies:
-      '@putting-pals/iso-countries':
-        specifier: workspace:*
-        version: link:../iso-countries
       '@putting-pals/putting-pals-core':
         specifier: workspace:*
         version: link:../putting-pals-core
@@ -665,31 +662,6 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.3.0)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
-
-  packages/iso-countries:
-    dependencies:
-      '@putting-pals/putting-pals-utils':
-        specifier: workspace:*
-        version: link:../putting-pals-utils
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
-    devDependencies:
-      '@total-typescript/tsconfig':
-        specifier: 'catalog:'
-        version: 1.0.4
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.12
-      tsx:
-        specifier: 'catalog:'
-        version: 4.23.16
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -832,12 +804,12 @@ importers:
 
   packages/putting-pals-geo:
     dependencies:
-      '@putting-pals/iso-countries':
-        specifier: workspace:*
-        version: link:../iso-countries
       '@putting-pals/putting-pals-core':
         specifier: workspace:*
         version: link:../putting-pals-core
+      geo-resolve:
+        specifier: ^0.1.3
+        version: 0.1.3
     devDependencies:
       '@total-typescript/tsconfig':
         specifier: 'catalog:'
@@ -5893,6 +5865,10 @@ packages:
   gensync@1.0.0-beta.2:
     resolution: {integrity: sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg==}
     engines: {node: '>=6.9.0'}
+
+  geo-resolve@0.1.3:
+    resolution: {integrity: sha512-i2b97SfXhYz9hDa25ZtjCiwKK5fZoU5wZ5Ybk+q9WZG6yzZOXIruaMEgl4rq5mAmoxqyRC97jSYY6rkM0xuaKA==}
+    engines: {node: '>=22'}
 
   get-caller-file@2.0.5:
     resolution: {integrity: sha512-DyFP3BM/3YHTQOCUL/w0OZHR0lpKeGrxotcHWcqNEdnltqFwXVfhEBQ94eIo34AfQpo0rGki4cyIiftY06h2Fg==}
@@ -13918,6 +13894,8 @@ snapshots:
   generator-function@2.0.1: {}
 
   gensync@1.0.0-beta.2: {}
+
+  geo-resolve@0.1.3: {}
 
   get-caller-file@2.0.5: {}
 
