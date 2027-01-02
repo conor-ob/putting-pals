@@ -16,6 +16,7 @@ import {
   mapRoundStatus,
   mapTournamentStatus,
 } from "../utils/tournament-status";
+import { parseVenue } from "../utils/venue";
 
 type AggregatedTournament = {
   tournament: TourScheduleEvent;
@@ -102,8 +103,8 @@ export class EspnSportsApiTournamentClient extends AbstractTournamentClient<Aggr
   private getTournamentLocation(
     tournament: TourScheduleEvent,
   ): Tournament["location"] {
-    const locationString = tournament.locations?.[0];
-    if (locationString === undefined) {
+    const venue = tournament.locations?.[0];
+    if (venue === undefined) {
       return {
         __typename: "Country",
         city: "TBD",
@@ -112,14 +113,9 @@ export class EspnSportsApiTournamentClient extends AbstractTournamentClient<Aggr
         displayLocation: "TBD",
       };
     }
-    const [_courseName, location] = locationString
-      .split("-")
-      .map((s) => s.trim());
-    const [city, stateOrCountry] = (location ?? "")
-      .split(",")
-      .map((s) => s.trim());
+    const { city, stateOrCountry } = parseVenue(venue);
     const tournamentLocation = createTournamentLocation({
-      city: city ?? "",
+      city,
       state: `US-${stateOrCountry}`,
       country: stateOrCountry,
     });

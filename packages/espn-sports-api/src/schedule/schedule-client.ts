@@ -9,6 +9,7 @@ import { createTournamentLocation } from "@putting-pals/putting-pals-geo";
 import { format, isSameMonth, parseISO } from "date-fns";
 import type { EspnSportsApi } from "../api/espn-sports-api";
 import { mapTournamentStatus } from "../utils/tournament-status";
+import { parseVenue } from "../utils/venue";
 import type { TourScheduleEvent, TourScheduleSeason } from "./domain/types";
 
 export class EspnSportsApiScheduleClient extends AbstractScheduleClient<TourScheduleSeason> {
@@ -47,10 +48,7 @@ export class EspnSportsApiScheduleClient extends AbstractScheduleClient<TourSche
   }
 
   private mapEventToTournament(event: TourScheduleEvent): Tournament {
-    const venue = event.locations?.[0];
-    const [courseName, _location] = (venue ?? "")
-      .split("-")
-      .map((s) => s.trim());
+    const { courseName } = parseVenue(event.locations?.[0] ?? "");
     return {
       __typename: "Tournament" as const,
       id: event.id,
@@ -70,7 +68,7 @@ export class EspnSportsApiScheduleClient extends AbstractScheduleClient<TourSche
         {
           __typename: "Course" as const,
           id: event.id,
-          name: courseName ?? "",
+          name: courseName,
         },
       ],
       status: {
@@ -112,21 +110,15 @@ export class EspnSportsApiScheduleClient extends AbstractScheduleClient<TourSche
   private getTournamentLocation(
     event: TourScheduleEvent,
   ): Tournament["location"] {
-    const venue = event.locations?.[0];
-    const [_courseName, location] = (venue ?? "")
-      .split("-")
-      .map((s) => s.trim());
-    const [city, stateOrCountry] = (location ?? "")
-      .split(",")
-      .map((s) => s.trim());
+    const { city, stateOrCountry } = parseVenue(event.locations?.[0] ?? "");
     return (
       createTournamentLocation({
-        city: city ?? "",
+        city,
         state: `US-${stateOrCountry}`,
         country: stateOrCountry,
       }) ?? {
         __typename: "Country",
-        city: city ?? "",
+        city,
         country: "",
         countryCode: "",
         displayLocation: `${city} • `,
